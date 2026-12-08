@@ -436,7 +436,7 @@ public class FragmentRule extends FragmentBase {
         grpSummarize = view.findViewById(R.id.grpSummarize);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        boolean pro = prefs.getBoolean("pro", false);
+        boolean pro = ActivityBilling.isPro(getContext()); // fork: honor unlocked isPro()
 
         tvPro.setVisibility(pro && !BuildConfig.DEBUG ? View.GONE : View.VISIBLE);
 
