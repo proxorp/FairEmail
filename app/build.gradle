@@ -203,6 +203,10 @@ android {
     productFlavors {
         github {
             dimension "all"
+            // fork: own package name, so this build installs beside / independent of
+            // the official app. manifestPlaceholders.namespace stays "eu.faircode.email"
+            // (from defaultConfig), keeping OAuth redirect schemes matching providers.xml.
+            applicationId "fairemail.proxorp.com"
             manifestPlaceholders.largeHeap = false
             manifestPlaceholders.build_uuid = UUID.nameUUIDFromBytes(("github" + getVersionCode() + getRevision()).getBytes()).toString();
             externalNativeBuild {
