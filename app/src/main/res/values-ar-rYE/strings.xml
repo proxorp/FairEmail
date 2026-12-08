@@ -185,7 +185,6 @@
     <string name="title_setup_documentation">يرجى الاطلاع على وثائق موفر البريد الإلكتروني الخاص بك لتكوين خادم البريد الإلكتروني الصحيح</string>
     <string name="title_setup_account_remark">تلقي البريد الإلكتروني</string>
     <string name="title_setup_identity_remark">ارسل بريد</string>
-    <string name="title_setup_account_identity_hint">يمكنك تكوين الاسم، اللون و إجراءات السحب في إعدادات الحساب، و تكوين توقيع في إعدادات الهوية</string>
     <string name="title_setup_accounts">الحسابات</string>
     <string name="title_setup_identities">الهويات</string>
     <string name="title_setup_google_sign_in">تسجيل الدخول باستخدام جوجل</string>
@@ -231,6 +230,8 @@
     <string name="title_setup_permissions_notify_explanation">إذن الإشعارات مطلوب لإظهار إشعارات الرسائل الجديدة في شريط الحالة</string>
     <string name="title_setup_permission_why">ما هي الأذونات المطلوبة ولماذا؟</string>
     <string name="title_setup_permission_import_contacts">كيف يمكنني استيراد جهات الاتصال؟</string>
+    <string name="title_setup_import_graph_contact">Outlook contacts</string>
+    <string name="title_setup_import_graph_new">New contacts: %1$s</string>
     <string name="title_setup_doze">تجاهل تحسينات البطارية</string>
     <string name="title_setup_doze_remark">لإرسال واستقبال البريد الإلكتروني بشكل موثوق في الخلفية</string>
     <string name="title_setup_doze_explanation">يجب تعطيل تحسينات البطارية للتطبيق لضمان إرسال واستقبال الرسائل بشكل موثوق في الخلفية</string>
@@ -267,6 +268,7 @@
         كلمة المرور مطلوبة لاستيراد الإعدادات مرة أخرى، لذا يرجى عدم نسيانها!
     </string>
     <string name="title_setup_export_do">سيحتوي ملف التصدير على جميع الإعدادات والبيانات، ولكن لا توجد رسائل ولا صور مشار إليها في التوقيعات</string>
+    <string name="title_setup_backup">How to back up messages؟</string>
     <string name="title_setup_password">الكلمة السرية</string>
     <string name="title_setup_password_chars">تحتوي كلمة المرور على أحرف تحكم أو مسافات بيضاء</string>
     <string name="title_setup_password_repeat">أعد كتابة الكلمة السرية</string>
@@ -353,6 +355,8 @@
     <string name="title_advanced_unseen">جميع الرسائل غير المقروءة</string>
     <string name="title_advanced_check_mx">التحقق من عناوين البريد الإلكتروني للمرسل عند مزامنة الرسائل</string>
     <string name="title_advanced_send_reminders">إظهار التذكيرات</string>
+    <string name="title_advanced_send_delayed">Local stranger</string>
+    <string name="title_advanced_send_undo">Folder local stranger</string>
     <string name="title_advanced_save_revisions">حفظ مسودة التنقيحات للتراجع وإعادة الاستخدام</string>
     <string name="title_advanced_auto_save_paragraph">قم بحفظ مسودة بشكل آلي بعد كل فقرة</string>
     <string name="title_advanced_auto_save_dot">احفط مسودة بشكل آلي بعد كل مسودة</string>
@@ -370,6 +374,7 @@
     <string name="title_advanced_limit_reply">الحد من عدد الاقتباسات المتداخلة</string>
     <string name="title_advanced_resize_reply">إعادة قياس الصور في الرسالة المجاب عليها</string>
     <string name="title_advanced_signature_location">موضوع التوقيع</string>
+    <string name="title_advanced_reply_move_inbox">Also for messages in the inbox</string>
     <string name="title_advanced_plain_only_reply">تلقائياً نص عادي فقط عند الرد على رسالة نص عادي فقط</string>
     <string name="title_advanced_metered">استخدام اتصالات أجهزة الاستنشاق</string>
     <string name="title_advanced_roaming">تحميل الرسائل والمرفقات أثناء التجوال</string>
@@ -580,7 +585,6 @@
     <string name="title_queued">جارٍ إرسال الرسالة</string>
     <string name="title_encrypt">تعمية</string>
     <string name="title_decrypt">فك التعمية</string>
-    <string name="title_no_openpgp">لم يتم العثور على OpenKeychain</string>
     <string name="title_signature_subject">الموضوع</string>
     <string name="title_search">بحث</string>
     <string name="title_search_with_unseen">غير مقروءة</string>
@@ -619,6 +623,7 @@
     <string name="title_rule_seen">علامة كـ مقروء</string>
     <string name="title_rule_unseen">وضع علامة كغير مقروء</string>
     <string name="title_rule_flag">إضافة نجمة</string>
+    <string name="title_rule_unflag">إزالة نجمة</string>
     <string name="title_rule_keyword_add">إضافة</string>
     <string name="title_rule_keyword_delete">حذف</string>
     <string name="title_rule_move">نقل</string>

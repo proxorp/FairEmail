@@ -177,6 +177,7 @@ import org.jsoup.select.Elements;
 import org.openintents.openpgp.OpenPgpError;
 import org.openintents.openpgp.util.OpenPgpApi;
 import org.w3c.dom.css.CSSStyleSheet;
+import org.w3c.dom.stylesheets.MediaList;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -3309,6 +3310,11 @@ public class FragmentCompose extends FragmentBase {
             args.putLong("id", draft.id);
             args.putInt("type", draft.ui_encrypt);
 
+            if (EntityMessage.SMIME_ENCRYPTONLY.equals(draft.ui_encrypt)) {
+                onSmime(args, action, extras);
+                return;
+            }
+
             new SimpleTask<EntityIdentity>() {
                 @Override
                 protected EntityIdentity onExecute(Context context, Bundle args) {
@@ -3587,7 +3593,7 @@ public class FragmentCompose extends FragmentBase {
                     if (cursor != null && cursor.getCount() == 0)
                         throw new SecurityException("Could not retrieve selected contact");
 
-                    if (cursor != null && cursor.moveToFirst()) {
+                    if (cursor != null && cursor.moveToFirst() && cursor.getColumnCount() > 0) {
                         int colEmail = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Email.ADDRESS);
                         int colName = cursor.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME);
                         if (colEmail >= 0 && colName >= 0) {
@@ -4088,6 +4094,8 @@ public class FragmentCompose extends FragmentBase {
                 // Get arguments
                 Intent data = args.getParcelable("data");
                 Bundle largs = data.getBundleExtra(BuildConfig.APPLICATION_ID);
+                if (largs == null)
+                    throw new IllegalArgumentException("Meta data not returned by PGP provider");
                 long id = largs.getLong("id", -1);
                 String session = largs.getString("session");
 
@@ -4431,14 +4439,10 @@ public class FragmentCompose extends FragmentBase {
 
             @Override
             protected void onException(Bundle args, Throwable ex) {
-                if (ex instanceof IllegalArgumentException
-                        || ex instanceof GeneralSecurityException /* InvalidKeyException */) {
-                    Log.i(ex);
-                    Helper.setSnackbarOptions(
-                                    Snackbar.make(view, new ThrowableWrapper(ex).getSafeMessage(), Snackbar.LENGTH_LONG))
-                            .show();
-                } else if (ex instanceof OperationCanceledException) {
-                    Snackbar snackbar = Helper.setSnackbarOptions(Snackbar.make(view, R.string.title_no_openpgp, Snackbar.LENGTH_INDEFINITE));
+                if (!PgpHelper.isOpenKeychainInstalled(getContext())) {
+                    String text = getString(R.string.title_no_openpgp);
+                    text += "\n" + Log.formatThrowable(ex, false);
+                    Snackbar snackbar = Helper.setSnackbarOptions(Snackbar.make(view, text, Snackbar.LENGTH_INDEFINITE));
                     snackbar.setAction(R.string.title_fix, new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
@@ -4446,7 +4450,14 @@ public class FragmentCompose extends FragmentBase {
                             Helper.viewFAQ(v.getContext(), 12);
                         }
                     });
+                    Helper.setSnackbarLines(snackbar, 7);
                     snackbar.show();
+                } else if (ex instanceof IllegalArgumentException
+                        || ex instanceof GeneralSecurityException /* InvalidKeyException */) {
+                    Log.i(ex);
+                    Helper.setSnackbarOptions(
+                                    Snackbar.make(view, new ThrowableWrapper(ex).getSafeMessage(), Snackbar.LENGTH_LONG))
+                            .show();
                 } else
                     Log.unexpectedError(getParentFragmentManager(), ex);
             }
@@ -4524,16 +4535,18 @@ public class FragmentCompose extends FragmentBase {
                 };
                 bpContent.setContent(imessage.getContent(), imessage.getContentType());
 
-                if (alias == null)
+                boolean sign = !EntityMessage.SMIME_ENCRYPTONLY.equals(type);
+                if (sign && alias == null)
                     throw new IllegalArgumentException("Key alias missing");
 
-                // Get private key
-                PrivateKey privkey = KeyChain.getPrivateKey(context, alias);
-                if (privkey == null)
+                // Get private key (except for encrypt only)
+                PrivateKey privkey = (sign ? KeyChain.getPrivateKey(context, alias) : null);
+                if (sign && privkey == null)
                     throw new IllegalArgumentException("Private key missing");
-                Log.i("S/MIME privkey algo=" + privkey.getAlgorithm());
+                if (privkey != null)
+                    Log.i("S/MIME privkey algo=" + privkey.getAlgorithm());
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && (BuildConfig.DEBUG || debug)) {
+                if (privkey != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && (BuildConfig.DEBUG || debug)) {
                     KeyFactory keyFactory = KeyFactory.getInstance(privkey.getAlgorithm(), "AndroidKeyStore");
                     KeyInfo info = keyFactory.getKeySpec(privkey, KeyInfo.class);
                     if (info != null) {
@@ -4563,11 +4576,12 @@ public class FragmentCompose extends FragmentBase {
                     }
 
                 // Get public key
-                X509Certificate[] chain = KeyChain.getCertificateChain(context, alias);
-                if (chain == null || chain.length == 0)
+                X509Certificate[] chain = (sign ? KeyChain.getCertificateChain(context, alias) : null);
+                if (sign && (chain == null || chain.length == 0))
                     throw new IllegalArgumentException("Certificate missing");
-                for (X509Certificate cert : chain)
-                    Log.i("S/MIME cert sign algo=" + cert.getSigAlgName() + " " + cert.getSigAlgOID());
+                if (chain != null)
+                    for (X509Certificate cert : chain)
+                        Log.i("S/MIME cert sign algo=" + cert.getSigAlgName() + " " + cert.getSigAlgOID());
 
                 X509Certificate[] schain = chain;
                 if (salias != null)
@@ -4623,8 +4637,10 @@ public class FragmentCompose extends FragmentBase {
                 }
 
                 // Store selected alias
-                identity.setAlias(alias, type);
-                db.identity().setIdentitySignKeyAlias(identity.id, identity.sign_key_alias);
+                if (sign) {
+                    identity.setAlias(alias, type);
+                    db.identity().setIdentitySignKeyAlias(identity.id, identity.sign_key_alias);
+                }
 
                 // Build content
                 File sinput = new File(tmp, draft.id + ".smime_sign");
@@ -4633,7 +4649,7 @@ public class FragmentCompose extends FragmentBase {
                             new BufferedOutputStream(new FileOutputStream(sinput)), EntityAttachment.SMIME_CONTENT, null)) {
                         bpContent.writeTo(os);
                     }
-                else
+                else if (sign)
                     try (FileOutputStream fos = new FileOutputStream(sinput)) {
                         bpContent.writeTo(fos);
                     }
@@ -4733,13 +4749,13 @@ public class FragmentCompose extends FragmentBase {
                         for (EntityCertificate acertificate : acertificates) {
                             X509Certificate cert = acertificate.getCertificate();
                             Log.i("S/MIME " + email + " sign algo=" + cert.getSigAlgName() + " " + cert.getSigAlgOID());
-                            if (!SmimeHelper.match(privkey, cert))
+                            if (sign ? !SmimeHelper.match(privkey, cert) : !"RSA".equals(cert.getPublicKey().getAlgorithm()))
                                 continue;
                             try {
                                 cert.checkValidity();
                                 certs.add(cert);
                                 found = true;
-                                if (cert.equals(chain[0]))
+                                if (chain != null && cert.equals(chain[0]))
                                     own = false;
                             } catch (CertificateException ex) {
                                 Log.w(ex);
@@ -4757,7 +4773,7 @@ public class FragmentCompose extends FragmentBase {
                 }
 
                 // Allow sender to decrypt own message
-                if (own && SmimeHelper.match(privkey, chain[0]))
+                if (own && chain != null && SmimeHelper.match(privkey, chain[0]))
                     certs.add(chain[0]);
 
                 if (!EntityMessage.SMIME_ENCRYPTONLY.equals(type)) {
@@ -4783,7 +4799,7 @@ public class FragmentCompose extends FragmentBase {
 
                 // Encrypt
                 CMSEnvelopedDataGenerator cmsEnvelopedDataGenerator = new CMSEnvelopedDataGenerator();
-                if ("EC".equals(privkey.getAlgorithm())) {
+                if (privkey != null && "EC".equals(privkey.getAlgorithm())) {
                     // openssl ecparam -name secp384r1 -genkey -out ecdsa.key
                     // openssl req -new -x509 -days 365 -key ecdsa.key -sha256 -out ecdsa.crt
                     // openssl pkcs12 -export -out ecdsa.pfx -inkey ecdsa.key -in ecdsa.crt
@@ -6371,10 +6387,11 @@ public class FragmentCompose extends FragmentBase {
 
                             // Apply styles
                             List<CSSStyleSheet> sheets = HtmlHelper.parseStyles(d.head().select("style"));
+                            Map<MediaList, Boolean> cache = new HashMap<>();
                             for (Element element : e.select("*")) {
                                 String tag = element.tagName();
                                 String clazz = element.attr("class");
-                                String style = HtmlHelper.processStyles(context, tag, clazz, null, sheets);
+                                String style = HtmlHelper.processStyles(context, tag, clazz, null, sheets, cache);
                                 style = HtmlHelper.mergeStyles(style, element.attr("style"));
                                 if (!TextUtils.isEmpty(style))
                                     element.attr("style", style);
@@ -6478,7 +6495,9 @@ public class FragmentCompose extends FragmentBase {
 
                         File file = attachment.getFile(context);
                         Helper.copy(ics, file);
-                        Helper.secureDelete(ics);
+                        File calendarDir = Helper.ensureExists(context, "calendar");
+                        if (ics.getCanonicalPath().startsWith(calendarDir.getCanonicalPath() + File.separator))
+                            Helper.secureDelete(ics);
 
                         ICalendar icalendar = CalendarHelper.parse(context, file);
                         VEvent event = icalendar.getEvents().get(0);
@@ -6534,15 +6553,15 @@ public class FragmentCompose extends FragmentBase {
                         for (EntityAttachment attachment : attachments)
                             if (attachment.subsequence == null
                                     ? !attachment.isEncryption() &&
-                                      (cid.contains(attachment.cid) ||
-                                       !("reply".equals(action) || "reply_all".equals(action)))
+                                    (cid.contains(attachment.cid) ||
+                                            !("reply".equals(action) || "reply_all".equals(action)))
                                     : "forward".equals(action) &&
-                                      tnef.size() == 1 &&
+                                    tnef.size() == 1 &&
                                     attachment.sequence.equals(tnef.get(0).sequence) &&
-                                      !"subject.txt".equals(attachment.name) &&
-                                      !"body.html".equals(attachment.name) &&
-                                      !"body.rtf".equals(attachment.name) &&
-                                      !"attributes.txt".equals(attachment.name)) {
+                                    !"subject.txt".equals(attachment.name) &&
+                                    !"body.html".equals(attachment.name) &&
+                                    !"body.rtf".equals(attachment.name) &&
+                                    !"attributes.txt".equals(attachment.name)) {
                                 if (attachment.available) {
                                     File source = attachment.getFile(context);
 
@@ -8341,7 +8360,7 @@ public class FragmentCompose extends FragmentBase {
                 Spanned spannedRef = null;
                 if (!ref.isEmpty()) {
                     Document dref = JsoupEx.parse(ref.outerHtml());
-                    HtmlHelper.autoLink(dref);
+                    HtmlHelper.autoLink(dref, context);
                     Document quote = HtmlHelper.sanitizeView(context, dref, show_images);
                     spannedRef = HtmlHelper.fromDocument(context, quote,
                             new HtmlHelper.ImageGetterEx() {

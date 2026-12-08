@@ -60,7 +60,7 @@ public class OpenAI {
     static final String CONTENT_TEXT = "text";
     static final String CONTENT_IMAGE = "image_url";
 
-    private static final int TIMEOUT = 45; // seconds
+    static final int DEFAULT_TIMEOUT = 20; // seconds
     private static final int SCALE2PIXELS = 1440; // medium
 
     static boolean isAvailable(Context context) {
@@ -116,6 +116,9 @@ public class OpenAI {
     }
 
     static Message[] completeChat(Context context, String model, Message[] messages, Float temperature, int n) throws JSONException, IOException {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        int max_tokens = prefs.getInt("openai_max_tokens", 0);
+
         // https://platform.openai.com/docs/guides/chat/introduction
         // https://platform.openai.com/docs/api-reference/chat/create
         JSONArray jmessages = new JSONArray();
@@ -146,6 +149,10 @@ public class OpenAI {
 
         JSONObject jquestion = new JSONObject();
         jquestion.put("model", model);
+        if (max_tokens > 0) {
+            //jquestion.put("max_tokens", max_tokens);
+            jquestion.put("max_completion_tokens", max_tokens);
+        }
         jquestion.put("messages", jmessages);
         if (temperature != null)
             jquestion.put("temperature", temperature);
@@ -164,6 +171,17 @@ public class OpenAI {
         return choices;
     }
 
+    static List<String> getModelList(Context context) throws JSONException, IOException {
+        JSONObject jresponse = call(context, "GET", "models", null);
+        List<String> models = new ArrayList<>();
+        JSONArray data = jresponse.getJSONArray("data");
+        for (int i = 0; i < data.length(); i++) {
+            JSONObject item = data.getJSONObject(i);
+            models.add(item.getString("id"));
+        }
+        return models;
+    }
+
     private static String getUri(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String endpoint = prefs.getString("openai_uri", BuildConfig.OPENAI_ENDPOINT);
@@ -175,6 +193,7 @@ public class OpenAI {
     private static JSONObject call(Context context, String method, String path, JSONObject args) throws JSONException, IOException {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String apikey = prefs.getString("openai_apikey", null);
+        int timeout = prefs.getInt("openai_timeout", DEFAULT_TIMEOUT);
 
         // https://platform.openai.com/docs/api-reference/introduction
         Uri uri = Uri.parse(getUri(context)).buildUpon().appendEncodedPath(path).build();
@@ -188,8 +207,8 @@ public class OpenAI {
         connection.setRequestMethod(method);
         connection.setDoOutput(args != null);
         connection.setDoInput(true);
-        connection.setReadTimeout(TIMEOUT * 1000);
-        connection.setConnectTimeout(TIMEOUT * 1000);
+        connection.setReadTimeout(timeout * 1000);
+        connection.setConnectTimeout(timeout * 1000);
         ConnectionHelper.setUserAgent(context, connection);
         connection.setRequestProperty("Accept", "application/json");
         connection.setRequestProperty("Content-Type", "application/json");

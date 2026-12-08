@@ -625,7 +625,6 @@
     <string name="title_encrypt">Шифруј</string>
     <string name="title_decrypt">Дешифруј</string>
     <string name="title_resync">Ресинхронизуј</string>
-    <string name="title_no_openpgp">OpenKeychain није нађен</string>
     <string name="title_not_encrypted">Порука није ни потписана ни шифрована</string>
     <string name="title_reset_sign_key">Ресетуј кључ за потпис</string>
     <string name="title_signature_none">Порука није потписана</string>
@@ -713,6 +712,7 @@
     <string name="title_rule_ignore">Потисни обавештење</string>
     <string name="title_rule_snooze">Одложи</string>
     <string name="title_rule_flag">Додај звездицу</string>
+    <string name="title_rule_unflag">Уклони звездицу</string>
     <string name="title_rule_importance">Постави приоритет</string>
     <string name="title_rule_keyword_add">Додај</string>
     <string name="title_rule_keyword_delete">Обриши</string>

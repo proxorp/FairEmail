@@ -184,7 +184,6 @@
     <string name="title_setup_documentation">Παρακαλούμε, συμβουλευτείτε τις οδηγίες του παρόχου του ηλ. ταχυδρομείου σας για τη σωστή ρύθμιση του διακομιστή μέιλ</string>
     <string name="title_setup_account_remark">Λήψη μηνυμάτων</string>
     <string name="title_setup_identity_remark">Αποστολή μηνυμάτων</string>
-    <string name="title_setup_account_identity_hint">Μπορείτε να ρυθμίσετε το όνομα, το χρώμα και τις ενέργειες σάρωσης στις ρυθμίσεις του λογαριασμού, και να ρυθμίσετε μία υπογραφή στις ρυθμίσεις ταυτότητας</string>
     <string name="title_setup_accounts">Λογαριασμοί</string>
     <string name="title_setup_identities">Ταυτότητες</string>
     <string name="title_setup_google_sign_in">Σύνδεση μέσω Google</string>
@@ -1614,9 +1613,7 @@
     <string name="title_charset_auto">Αυτόματο</string>
     <string name="title_alternative_text">Φόρτωση απλού κειμένου</string>
     <string name="title_alternative_html">Φόρτωση HTML</string>
-    <string name="title_no_openpgp">Δεν βρέθηκε OpenKeychain</string>
     <string name="title_no_openpgp_remark">Η από άκρο σε άκρο κρυπτογράφηση PGP πρέπει πρώτα να ρυθμιστεί</string>
-    <string name="title_user_interaction">Μεταφορά προς OpenKeychain</string>
     <string name="title_padlock">Χρησιμοποιήστε το λουκέτο για να αποκρυπτογραφήσετε το μήνυμα</string>
     <string name="title_signed_data">Επαλήθευση της υπογραφής για προβολή του κειμένου του μηνύματος</string>
     <string name="title_not_encrypted">Το μήνυμα δεν είναι υπογεγραμμένο ή κρυπτογραφημένο</string>
@@ -1773,6 +1770,7 @@
     <string name="title_rule_ignore">Καταστολή των ειδοποιήσεων</string>
     <string name="title_rule_snooze">Αναβολή</string>
     <string name="title_rule_flag">Προσθήκη αστεριού</string>
+    <string name="title_rule_unflag">Αφαίρεση αστεριού</string>
     <string name="title_rule_importance">Ορισμός σημαντικότητας</string>
     <string name="title_rule_keyword">Λέξη-κλειδί</string>
     <string name="title_rule_keyword_add">Προσθήκη</string>

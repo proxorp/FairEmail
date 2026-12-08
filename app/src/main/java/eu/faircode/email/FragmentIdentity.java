@@ -785,6 +785,16 @@ public class FragmentIdentity extends FragmentBase {
     private void onSave(boolean should) {
         EntityAccount account = (EntityAccount) spAccount.getSelectedItem();
 
+        if (account != null && EntityAccount.isTestUser(getContext(), etUser.getText().toString())) {
+            EntityIdentity.createTestIdentity(this, account.id, etUser.getText().toString(), new Runnable() {
+                @Override
+                public void run() {
+                    finish();
+                }
+            });
+            return;
+        }
+
         String name = etName.getText().toString();
         if (TextUtils.isEmpty(name)) {
             CharSequence hint = etName.getHint();
@@ -1725,7 +1735,7 @@ public class FragmentIdentity extends FragmentBase {
             protected Boolean onExecute(Context context, Bundle args) throws Throwable {
                 String host = args.getString("host");
                 return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
-                        ConnectionHelper.isLocalAddress(host, false) &&
+                        ConnectionHelper.isLocalAddress(context, host, false) &&
                         !Helper.hasPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK));
             }
 

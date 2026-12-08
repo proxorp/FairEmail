@@ -220,14 +220,10 @@ public class Helper {
 
     static final String PLAY_PACKAGE_NAME = "com.android.vending";
 
-    static final String PGP_OPENKEYCHAIN_PACKAGE = "org.sufficientlysecure.keychain";
-    static final String PGP_BEGIN_MESSAGE = "-----BEGIN PGP MESSAGE-----";
-    static final String PGP_END_MESSAGE = "-----END PGP MESSAGE-----";
-
     static final String PACKAGE_WEBVIEW = "https://play.google.com/store/apps/details?id=com.google.android.webview";
     static final String PRIVACY_URI = "https://email.faircode.eu/privacy/";
     static final String TUTORIALS_URI = "https://github.com/M66B/FairEmail/tree/master/tutorials#main";
-    static final String FAQ_BASE_URI = "https://m66b.github.io/FairEmail/";
+    static final String FAQ_BASE_URI = "https://github.com/M66B/FairEmail/blob/master/FAQ.md";
     static final String SUPPORT_URI = "https://contact.faircode.eu/?product=fairemailsupport";
     static final String TEST_URI = "https://play.google.com/apps/testing/" + BuildConfig.APPLICATION_ID;
     static final String BIMI_PRIVACY_URI = "https://datatracker.ietf.org/doc/html/draft-brotman-ietf-bimi-guidance-03#section-7.4";
@@ -352,9 +348,10 @@ public class Helper {
                     if (runnable instanceof PriorityRunnable)
                         return new PriorityFuture<T>(task,
                                 ((PriorityRunnable) runnable).getPriority(),
-                                ((PriorityRunnable) runnable).getOrder());
+                                ((PriorityRunnable) runnable).getOrder(),
+                                ((PriorityRunnable) runnable).getGroup());
                     else
-                        return new PriorityFuture<>(task, 0, sequenceId.getAndIncrement());
+                        return new PriorityFuture<>(task, 0, sequenceId.getAndIncrement(), null);
                 }
             };
         else
@@ -392,15 +389,17 @@ public class Helper {
         }
     }
 
-    private static class PriorityFuture<T> implements RunnableFuture<T> {
+    static class PriorityFuture<T> implements RunnableFuture<T> {
         private int priority;
         private long order;
+        private Long group; // Null when the task has no group
         private RunnableFuture<T> wrapped;
 
-        PriorityFuture(RunnableFuture<T> wrapped, int priority, long order) {
+        PriorityFuture(RunnableFuture<T> wrapped, int priority, long order, Long group) {
             this.wrapped = wrapped;
             this.priority = priority;
             this.order = order;
+            this.group = group;
         }
 
         public int getPriority() {
@@ -409,6 +408,10 @@ public class Helper {
 
         public long getOrder() {
             return this.order;
+        }
+
+        public boolean isGroup(long group) {
+            return (this.group != null && this.group == group);
         }
 
         @Override
@@ -2275,9 +2278,23 @@ public class Helper {
 
     static boolean isDarkTheme(Context context) {
         // R.attr.isLightTheme
-        TypedValue tv = new TypedValue();
-        context.getTheme().resolveAttribute(R.attr.themeName, tv, true);
-        return (tv.string != null && !"light".contentEquals(tv.string));
+        try {
+            TypedValue tv = new TypedValue();
+            context.getTheme().resolveAttribute(R.attr.themeName, tv, true);
+            return (tv.string != null && !"light".contentEquals(tv.string));
+        } catch (Throwable ex) {
+            /*
+                java.lang.IndexOutOfBoundsException
+                    at android.content.res.StringBlock.nativeGetString(Native Method)
+                    at android.content.res.StringBlock.get(StringBlock.java:82)
+                    at android.content.res.AssetManager.getThemeValue(AssetManager.java:269)
+                    at android.content.res.ResourcesImpl$ThemeImpl.resolveAttribute(ResourcesImpl.java:1295)
+                    at android.content.res.Resources$Theme.resolveAttribute(Resources.java:1538)
+                    at eu.faircode.email.Helper.isDarkTheme(SourceFile:13)
+             */
+            Log.e(ex);
+            return false;
+        }
     }
 
     static void showKeyboard(final View view) {
@@ -2420,8 +2437,7 @@ public class Helper {
     }
 
     static DateFormat getTimeInstance(Context context, int style) {
-        if (context != null &&
-                (style == SimpleDateFormat.SHORT || style == SimpleDateFormat.MEDIUM))
+        if (context != null)
             return new SimpleDateFormat(getTimePattern(context, style));
         else
             return SimpleDateFormat.getTimeInstance(style);
@@ -2440,8 +2456,7 @@ public class Helper {
     }
 
     static DateFormat getDateTimeInstance(Context context, int dateStyle, int timeStyle) {
-        if (context != null &&
-                (timeStyle == SimpleDateFormat.SHORT || timeStyle == SimpleDateFormat.MEDIUM)) {
+        if (context != null) {
             DateFormat dateFormat = getDateInstance(context, dateStyle);
             if (dateFormat instanceof SimpleDateFormat) {
                 String datePattern = ((SimpleDateFormat) dateFormat).toPattern();
@@ -2459,6 +2474,8 @@ public class Helper {
         String skeleton = (is24Hour ? "Hm" : "hm");
         if (style == SimpleDateFormat.MEDIUM)
             skeleton += "s";
+        else if (style == SimpleDateFormat.LONG)
+            skeleton += "sz";
         return android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton);
     }
 
@@ -3158,6 +3175,13 @@ public class Helper {
         } catch (IOException ex) {
             Log.e(ex);
         }
+    }
+
+    static File getDataDir(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+            return new File(context.getApplicationInfo().dataDir);
+        else
+            return context.getDataDir();
     }
 
     static long getAvailableStorageSpace() {

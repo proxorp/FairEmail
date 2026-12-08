@@ -31,13 +31,26 @@
                 android:focusableInTouchMode="true">
 
                 <TextView
+                    android:id="@+id/tvPro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="@string/title_pro_feature"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textColor="?attr/colorWarning"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
                     android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
                     android:text="@string/title_rule_title"
                     android:textAppearance="@style/TextAppearance.AppCompat.Small"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toBottomOf="@id/tvPro" />
 
                 <TextView
                     android:id="@+id/tvFolder"
@@ -981,6 +994,15 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/cbHideSeen" />
 
+                <CheckBox
+                    android:id="@+id/cbUnflag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/title_rule_unflag"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/cbSnoozeSeen" />
+
                 <TextView
                     android:id="@+id/tvColor"
                     android:layout_width="wrap_content"
@@ -989,7 +1011,7 @@
                     android:text="@string/title_color"
                     android:textAppearance="@style/TextAppearance.AppCompat.Small"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cbSnoozeSeen" />
+                    app:layout_constraintTop_toBottomOf="@id/cbUnflag" />
 
                 <eu.faircode.email.ViewButtonColor
                     android:id="@+id/btnColor"
@@ -1373,6 +1395,15 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/etAlarmDuration" />
 
+                <CheckBox
+                    android:id="@+id/cbGadgetBridge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/title_rule_automation_gadgetbridge"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvAutomation" />
+
                 <TextView
                     android:id="@+id/tvDelete"
                     android:layout_width="wrap_content"
@@ -1386,7 +1417,7 @@
                     android:textStyle="bold"
                     app:drawableTint="?attr/colorWarning"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvAutomation" />
+                    app:layout_constraintTop_toBottomOf="@+id/cbGadgetBridge" />
 
                 <TextView
                     android:id="@+id/tvLocalOnly"
@@ -1516,7 +1547,7 @@
                     tvRecipientCondition,cbRecipientNot,
                     vSeparatorRecipient,tvRecipient,cbRecipient,etRecipient,ibRecipient,
                     tvSubjectCondition,cbSubjectNot,
-                    vSeparatorSubject,tvSubject,cbSubject,etSubject,tvAndSubject,
+                    vSeparatorSubject,tvSubject,cbSubject,etSubject,
                     vSeparatorAttachments,cbAttachments,tvMimeType,etMimeType,
                     tvHeaderCondition,cbHeaderNot,
                     vSeparatorHeader,tvHeader,ibHeader,cbHeader,etHeader,
@@ -1550,7 +1581,7 @@
                     android:id="@+id/grpFlag"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    app:constraint_referenced_ids="tvColor,btnColor" />
+                    app:constraint_referenced_ids="cbUnflag,tvColor,btnColor" />
 
                 <androidx.constraintlayout.widget.Group
                     android:id="@+id/grpImportance"

@@ -161,7 +161,6 @@
     <string name="title_setup_documentation">Por favor, lea a documentación do seu provedor de correo para coñecer a configuración correcta do servidor</string>
     <string name="title_setup_account_remark">Recibir correo electrónico</string>
     <string name="title_setup_identity_remark">Enviar correo electrónico</string>
-    <string name="title_setup_account_identity_hint">Pode configurar o nome, a cor e as accións de esvarado na configuración das contas, e configurar unha sinatura na configuración de identidade</string>
     <string name="title_setup_accounts">Contas</string>
     <string name="title_setup_identities">Identidades</string>
     <string name="title_setup_google_sign_in">Iniciar sesión con Google</string>
@@ -1249,8 +1248,6 @@
     <string name="title_resync">Volver sincronizar</string>
     <string name="title_charset">Codificación</string>
     <string name="title_charset_auto">Automático</string>
-    <string name="title_no_openpgp">Non se atopou OpenKeychain</string>
-    <string name="title_user_interaction">Transferindo a OpenKeychain</string>
     <string name="title_padlock">Use o cadeado para descifrar a mensaxe</string>
     <string name="title_signed_data">Verificar a sinatura para mostrar o texto da mensaxe</string>
     <string name="title_not_encrypted">A mensaxe non está asinada nin cifrada</string>
@@ -1390,6 +1387,7 @@
     <string name="title_rule_ignore">Omitir notificación</string>
     <string name="title_rule_snooze">Adiar</string>
     <string name="title_rule_flag">Engadir estrela</string>
+    <string name="title_rule_unflag">Eliminar estrela</string>
     <string name="title_rule_importance">Definir importancia</string>
     <string name="title_rule_keyword_add">Engadir</string>
     <string name="title_rule_keyword_delete">Eliminar</string>

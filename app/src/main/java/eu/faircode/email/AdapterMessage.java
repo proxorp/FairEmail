@@ -292,6 +292,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
     private boolean distinguish_contacts;
     private boolean show_recipients;
     private boolean reverse_addresses;
+    private boolean reverse_always;
     private Float font_size_sender;
     private Float font_size_subject;
     private boolean subject_top;
@@ -646,6 +647,16 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
 
                         @Override
                         public void onLongPress(@NonNull MotionEvent event) {
+                            Spannable buffer = (Spannable) tvBody.getText();
+                            int off = Helper.getOffset(tvBody, buffer, event);
+                            URLSpan[] link = buffer.getSpans(off, off, URLSpan.class);
+                            if (link.length > 0) {
+                                ClipboardManager cbm = Helper.getSystemService(context, ClipboardManager.class);
+                                cbm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.app_name), link[0].getURL()));
+                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+                                    ToastEx.makeText(context, R.string.title_clipboard_copied, Toast.LENGTH_LONG).show();
+                            }
+
                             boolean confirm_links = prefs.getBoolean("confirm_links", true);
                             if (!confirm_links)
                                 onClick(event, true);
@@ -1317,7 +1328,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
             boolean outgoing = isOutgoing(message);
             boolean reverse = reverse_addresses &&
                     ((outgoing && viewType != ViewType.THREAD &&
-                            (EntityFolder.isOutgoing(type) || viewType == ViewType.SEARCH)) ||
+                            (EntityFolder.isOutgoing(type) || viewType == ViewType.SEARCH || reverse_always)) ||
                             (viewType == ViewType.UNIFIED && type == null &&
                                     message.folderUnified && outgoing) ||
                             (viewType == ViewType.FOLDER &&
@@ -2166,7 +2177,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
 
             List<EntityAttachment> attachments = (attachments_alt
                     ? new ArrayList<>() : properties.getAttachments(message.id));
-            bindAttachments(message, attachments, false);
+            bindAttachments(message, attachments, false, false);
 
             // Actions
             vSeparator.setVisibility(View.VISIBLE);
@@ -2298,7 +2309,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                             (inlineImages > lastInlineImages && (show_images || inline)))
                         bindBody(message, false);
 
-                    bindAttachments(message, attachments, true);
+                    bindAttachments(message, attachments, true, true);
 
                     if (!scroll)
                         properties.ready(message.id);
@@ -2344,7 +2355,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                         return;
 
                     if (!attachments_alt && bind)
-                        bindAttachments(message, data.attachments, false);
+                        bindAttachments(message, data.attachments, false, false);
 
                     boolean hasInbox = false;
                     boolean hasArchive = false;
@@ -3275,8 +3286,8 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
 
                     // Check for inline encryption
                     boolean iencrypted = HtmlHelper.contains(document, new String[]{
-                            Helper.PGP_BEGIN_MESSAGE,
-                            Helper.PGP_END_MESSAGE
+                            PgpHelper.PGP_BEGIN_MESSAGE,
+                            PgpHelper.PGP_END_MESSAGE
                     });
                     args.putBoolean("inline_encrypted", iencrypted);
 
@@ -3365,7 +3376,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                         }
 
                         HtmlHelper.guessSchemes(document);
-                        HtmlHelper.autoLink(document);
+                        HtmlHelper.autoLink(document, context);
 
                         if (message.ui_found && found && !TextUtils.isEmpty(searched))
                             HtmlHelper.highlightSearched(context, document, searched, searchedPartial);
@@ -3397,7 +3408,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                         Context tcontext = (force_light ? ApplicationEx.getThemedContext(context, R.style.AppThemeBaseLight) : context);
                         int colorAccent = Helper.resolveColor(tcontext, androidx.appcompat.R.attr.colorAccent);
 
-                        HtmlHelper.autoLink(document);
+                        HtmlHelper.autoLink(document, context);
 
                         if (message.ui_found && found && !TextUtils.isEmpty(searched))
                             HtmlHelper.highlightSearched(tcontext, document, searched, searchedPartial);
@@ -3758,7 +3769,8 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                     ? View.VISIBLE : View.INVISIBLE);
         }
 
-        private void bindAttachments(final TupleMessageEx message, @Nullable List<EntityAttachment> attachments, boolean bind_extras) {
+        private void bindAttachments(final TupleMessageEx message, @Nullable List<EntityAttachment> attachments,
+                                     boolean bind_extras, boolean bind_media) {
             if (attachments == null)
                 attachments = new ArrayList<>();
             properties.setAttachments(message.id, attachments);
@@ -3838,31 +3850,33 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
             if (calendar != null && bind_extras)
                 bindCalendar(message, calendar);
 
-            int iavailable = 0;
-            List<EntityAttachment> media = new ArrayList<>();
-            if (thumbnails && !EntityFolder.JUNK.equals(message.folderType) && bind_extras) {
-                for (EntityAttachment attachment : attachments) {
-                    String type = attachment.getMimeType();
-                    if ((pdf_preview && attachment.isPDF()) ||
-                            (video_preview && attachment.isVideo()) ||
-                            (audio_preview && attachment.isAudio()) ||
-                            (attachment.isAttachment() && attachment.isImage() &&
-                                    (!"image/svg+xml".equalsIgnoreCase(type) || svg) &&
-                                    (!"image/webp".equalsIgnoreCase(type) || webp))) {
-                        media.add(attachment);
-                        if (attachment.available &&
-                                attachment.isAttachment() && attachment.isImage())
-                            iavailable++;
+            if (bind_media) {
+                int iavailable = 0;
+                List<EntityAttachment> media = new ArrayList<>();
+                if (thumbnails && !EntityFolder.JUNK.equals(message.folderType)) {
+                    for (EntityAttachment attachment : attachments) {
+                        String type = attachment.getMimeType();
+                        if ((pdf_preview && attachment.isPDF()) ||
+                                (video_preview && attachment.isVideo()) ||
+                                (audio_preview && attachment.isAudio()) ||
+                                (attachment.isAttachment() && attachment.isImage() &&
+                                        (!"image/svg+xml".equalsIgnoreCase(type) || svg) &&
+                                        (!"image/webp".equalsIgnoreCase(type) || webp))) {
+                            media.add(attachment);
+                            if (attachment.available &&
+                                    attachment.isAttachment() && attachment.isImage())
+                                iavailable++;
+                        }
                     }
                 }
-            }
-            adapterMedia.set(media);
-            grpMedia.setVisibility(media.size() > 0 ? View.VISIBLE : View.GONE);
+                adapterMedia.set(media);
+                grpMedia.setVisibility(media.size() > 0 ? View.VISIBLE : View.GONE);
 
-            ibStoreMedia.setVisibility(
-                    iavailable > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                            ? View.VISIBLE : View.GONE);
-            ibShareImages.setVisibility(iavailable > 0 ? View.VISIBLE : View.GONE);
+                ibStoreMedia.setVisibility(
+                        iavailable > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                                ? View.VISIBLE : View.GONE);
+                ibShareImages.setVisibility(iavailable > 0 ? View.VISIBLE : View.GONE);
+            }
         }
 
         private void bindCalendar(final TupleMessageEx message, EntityAttachment attachment) {
@@ -5661,8 +5675,19 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                         continue;
                     if (!TextHelper.isSingleScript(personal))
                         return true;
-                    if (false && !BuildConfig.PLAY_STORE_RELEASE && Helper.EMAIL_ADDRESS.matcher(personal).find())
-                        return true;
+                    if (!message.isForwarder()) {
+                        String email = ((InternetAddress) from).getAddress();
+                        Matcher m = Helper.EMAIL_ADDRESS.matcher(personal);
+                        while (m.find())
+                            try {
+                                String e = personal.substring(m.start(), m.end());
+                                if (!e.equalsIgnoreCase(email))
+                                    return true;
+                            } catch (Throwable ex) {
+                                Log.e(ex);
+                                break;
+                            }
+                    }
                 }
 
             return false;
@@ -5717,13 +5742,13 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
             boolean hide_attachments = properties.getValue("hide_attachments", message.id, hide_attachments_default);
             properties.setValue("hide_attachments", message.id, !hide_attachments);
             cowner.restart();
-            bindAttachments(message, properties.getAttachments(message.id), false);
+            bindAttachments(message, properties.getAttachments(message.id), false, true);
         }
 
         private void onShowInlineAttachments(TupleMessageEx message, boolean isChecked) {
             properties.setValue("inline", message.id, isChecked);
             cowner.restart();
-            bindAttachments(message, properties.getAttachments(message.id), false);
+            bindAttachments(message, properties.getAttachments(message.id), false, true);
         }
 
         private void onSaveAttachments(TupleMessageEx message) {
@@ -6111,7 +6136,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                     if (message.isPlainOnly() && monospaced_pre)
                         HtmlHelper.restorePre(document);
                     HtmlHelper.guessSchemes(document);
-                    HtmlHelper.autoLink(document);
+                    HtmlHelper.autoLink(document, context);
                     HtmlHelper.embedInlineImages(context, message.id, document, true);
                     HtmlHelper.markText(document);
                     if (disable_tracking)
@@ -6505,8 +6530,8 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
 
             popupMenu.getMenu().findItem(R.id.menu_show_html).setVisible(Helper.hasWebView(context) && message.content);
 
-            boolean popReload = (message.accountProtocol == EntityAccount.TYPE_POP &&
-                    message.accountLeaveOnServer &&
+            boolean popReload = ((Boolean.TRUE.equals(message.raw) ||
+                    (message.accountProtocol == EntityAccount.TYPE_POP && message.accountLeaveOnServer)) &&
                     EntityFolder.INBOX.equals(message.folderType));
 
             popupMenu.getMenu().findItem(R.id.menu_raw_save).setEnabled(message.uid != null || popReload);
@@ -6781,7 +6806,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
 
                     boolean confirm_links = prefs.getBoolean("confirm_links", true);
 
-                    String chost = FragmentDialogOpenLink.getConfirmHost(uri);
+                    String chost = FragmentDialogOpenLink.getConfirmHost(context, uri);
                     boolean confirm_link = (chost == null || prefs.getBoolean(chost + ".confirm_link", true));
                     if (always_confirm || (confirm_links && confirm_link)) {
                         if (parentFragment == null)
@@ -8552,6 +8577,7 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
         this.distinguish_contacts = prefs.getBoolean("distinguish_contacts", false);
         this.show_recipients = prefs.getBoolean("show_recipients", false);
         this.reverse_addresses = prefs.getBoolean("reverse_addresses", true);
+        this.reverse_always = prefs.getBoolean("reverse_always", false);
 
         this.subject_top = prefs.getBoolean("subject_top", false);
 
@@ -9572,6 +9598,8 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
         boolean getValue(String name, long id, boolean def);
 
         void setExpanded(TupleMessageEx message, boolean expanded, boolean scroll);
+
+        boolean canScrollHorizontally();
 
         void setSize(long id, Float size);
 

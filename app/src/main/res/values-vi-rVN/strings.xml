@@ -151,7 +151,6 @@
     <string name="title_setup_documentation">Vui lòng đọc tài liệu của nhà cung cấp email của bạn để tìm thiết lập máy chủ email đúng</string>
     <string name="title_setup_account_remark">Nhận email</string>
     <string name="title_setup_identity_remark">Gửi email</string>
-    <string name="title_setup_account_identity_hint">Bạn có thể thiết lập tên, màu sắc và các tuỳ chọn vuốt trong cài đặt tài khoản, và thiết lập một chữ ký trong cài đặt danh tính</string>
     <string name="title_setup_accounts">Tài khoản</string>
     <string name="title_setup_identities">Danh tính</string>
     <string name="title_setup_google_sign_in">Đăng nhập bằng Google</string>
@@ -1253,8 +1252,6 @@
     <string name="title_resync">Đồng bộ lại</string>
     <string name="title_charset">Bảng mã</string>
     <string name="title_charset_auto">Tự động</string>
-    <string name="title_no_openpgp">Không tìm thấy OpenKeychain</string>
-    <string name="title_user_interaction">Đang chuyển sang OpenKeychain</string>
     <string name="title_padlock">Sử dụng khoá để giải mã thư</string>
     <string name="title_signed_data">Xác minh chữ ký để hiện văn bản thư</string>
     <string name="title_not_encrypted">Thư không được ký hoặc mã hóa</string>
@@ -1391,6 +1388,7 @@
     <string name="title_rule_ignore">Bãi bỏ thông báo</string>
     <string name="title_rule_snooze">Báo lại</string>
     <string name="title_rule_flag">Thêm sao</string>
+    <string name="title_rule_unflag">Bỏ sao</string>
     <string name="title_rule_importance">Đặt tầm quan trọng</string>
     <string name="title_rule_keyword_add">Thêm</string>
     <string name="title_rule_keyword_delete">Xoá</string>

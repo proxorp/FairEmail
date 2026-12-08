@@ -231,7 +231,7 @@
     <string name="title_setup_documentation">Please see your email provider\'s documentation for the correct email server configuration</string>
     <string name="title_setup_account_remark">Receive email</string>
     <string name="title_setup_identity_remark">Send email</string>
-    <string name="title_setup_account_identity_hint">You can configure the name, color and swipe actions in the account settings, and configure a signature in the identity settings</string>
+    <string name="title_setup_account_identity_hint">You can configure a name, color, and swipe actions in the account settings, and configure a signature and default CC or BCC addresses in the identity settings.</string>
     <string name="title_setup_accounts">Accounts</string>
     <string name="title_setup_identities">Identities</string>
     <string name="title_setup_gmail" translatable="false">Gmail</string>
@@ -249,6 +249,7 @@
     <string name="title_setup_gmail_login">If Chrome is signed in to an account, a new account can only be added through Android. This can be avoided by logging out of Chrome via the Chrome sync settings.</string>
     <string name="title_setup_gmail_max">In case of the error message \"You\'re signed in to the maximum number of accounts\", you need to log out the browser from all Google accounts.</string>
     <string name="title_setup_outlook_hint">In the case of an alias address, the Office 365 wizard should probably be used.</string>
+    <string name="title_setup_outlook_passkey_hint">Microsoft may ask you to set up a Passkey. This is less straightforward on a mobile device, so consider skipping or cancelling this optional step.</string>
     <string name="title_setup_outlook_modern">Due to changes in Microsoft\'s security policies, from September 16, 2024, only the Outlook/Hotmail/Live wizard will work.</string>
     <string name="title_setup_gmail_on_device">Why do I need to select an on-device account?</string>
     <string name="title_setup_gmail_password">I want to authorize an account with a password instead of an on-device account</string>
@@ -411,6 +412,8 @@
 
     <string name="title_check_outlook_oauth">Your Outlook accounts will continue to work after September 16, 2024</string>
     <string name="title_check_outlook_password">Some of your Outlook/Hotmail/Live accounts will stop working after September 16, 2024</string>
+
+    <string name="title_check_gmx">You must update your GMX account with an app password before September 24, 2026.</string>
 
     <string name="title_advanced_hint_title">More advanced options</string>
     <string name="title_advanced_hint_message">
@@ -660,6 +663,7 @@
     <string name="title_advanced_distinguish_contacts">Underline the sender when the sender is known as local \'to\' contact</string>
     <string name="title_advanced_show_recipients">Show recipients in message header</string>
     <string name="title_advanced_reverse_addresses">Show recipient for sent messages</string>
+    <string name="title_advanced_reverse_always">In all folders</string>
     <string name="title_advanced_font_size_sender">Text size sender</string>
     <string name="title_advanced_sender_ellipsize">If needed, shorten the sender</string>
 
@@ -932,6 +936,7 @@
     <string name="title_advanced_send">\'Send\' integration</string>
     <string name="title_advanced_openai">OpenAI (ChatGPT) integration</string>
     <string name="title_advanced_openai_model">Model</string>
+    <string name="title_advanced_openai_max_tokens">Maximum tokens (leave blank for unlimited)</string>
     <string name="title_advanced_openai_temperature">Temperature: %1$s</string>
     <string name="title_advanced_openai_moderation">Content moderation</string>
     <string name="title_advanced_gemini">Gemini integration</string>
@@ -959,6 +964,7 @@
     <string name="title_advanced_cleanup">Cleanup</string>
     <string name="title_advanced_last_cleanup">Last cleanup: %1$s</string>
     <string name="title_advanced_google_backup">Use Android\'s data backup</string>
+    <string name="title_advanced_google_backup_remark">Backups are only performed if the device is protected with a lock screen</string>
     <string name="title_advanced_app">App settings</string>
     <string name="title_advanced_more">More options</string>
     <string name="title_advanced_main_log">Main logging</string>
@@ -1244,6 +1250,8 @@
     <string name="title_advanced_edit_name">Edit name</string>
     <string name="title_advanced_create_alias">Create alias</string>
     <string name="title_advanced_create_alias_remark">In many cases, an alias address must first be verified via the website of the mail provider</string>
+    <string name="title_advanced_import_aliases">Import aliases</string>
+    <string name="title_advanced_import_aliases_new">New aliases: %1$s</string>
 
     <string name="title_create_folder">Create folder</string>
     <string name="title_create_folder_name">Folder name</string>
@@ -1374,6 +1382,7 @@
     <string name="title_no_inbox">Inbox not found</string>
     <string name="title_no_drafts">No drafts folder</string>
     <string name="title_no_junk_folder">There is no spam folder selected for this account</string>
+    <string name="title_no_message">Message not found</string>
     <string name="title_default_composable">The default email address is determined by the primary identity of the primary account</string>
     <string name="title_no_composable">Sending emails requires an identity to be configured, and a drafts folder to be selected in the account settings</string>
     <string name="title_no_standard">This provider uses a proprietary email protocol and therefore it is not possible to use third party email clients</string>
@@ -1489,6 +1498,7 @@
     <string name="title_show_flagged">Show starred message count</string>
     <string name="title_subscribed_only">Subscribed only</string>
     <string name="title_sort_unread_atop">Sort unread on top</string>
+    <string name="title_sort_sync">Sort on synchronized</string>
     <string name="title_search_folder">Search for folder</string>
     <string name="title_apply_to_all">Apply to all</string>
     <string name="title_edit_account_name">Edit account name</string>
@@ -1950,9 +1960,9 @@
     <string name="title_charset_auto">Automatic</string>
     <string name="title_alternative_text">Load plain text</string>
     <string name="title_alternative_html">Load HTML</string>
-    <string name="title_no_openpgp">OpenKeychain not found</string>
+    <string name="title_no_openpgp">OpenPGP provider not found</string>
     <string name="title_no_openpgp_remark">PGP end-to-end encryption needs to be configured first</string>
-    <string name="title_user_interaction">Transferring to OpenKeychain</string>
+    <string name="title_user_interaction">Transferring to OpenPGP provider</string>
     <string name="title_padlock">Use the padlock to decrypt the message</string>
     <string name="title_signed_data">Verify the signature to show the message text</string>
     <string name="title_not_encrypted">Message is not signed or encrypted</string>
@@ -2131,6 +2141,7 @@
     <string name="title_rule_local_only" translatable="false">Local notification only</string>
     <string name="title_rule_snooze">Snooze</string>
     <string name="title_rule_flag">Add star</string>
+    <string name="title_rule_unflag">Remove star</string>
     <string name="title_rule_importance">Set importance</string>
     <string name="title_rule_keyword">Keyword</string>
     <string name="title_rule_keyword_add">Add</string>
@@ -2203,6 +2214,7 @@
     <string name="title_rule_answer_missing">Template missing</string>
     <string name="title_rule_keyword_missing">Keyword missing</string>
     <string name="title_rule_automation_hint">This will send the intent \'%1$s\' with the extras \'%2$s\'</string>
+    <string name="title_rule_automation_gadgetbridge" translatable="false">GadgetBridge</string>
     <string name="title_rule_notes_missing">Local notes missing</string>
     <string name="title_rule_url_missing">URL missing or invalid</string>
     <string name="title_rule_delete_hint">Permanent deletion is irreversible, so make sure the rule conditions are correct!</string>
@@ -2376,6 +2388,7 @@
     <string name="title_hint_folder_sync">To limit battery and network usage not all folders and not all messages will be synchronized by default</string>
     <string name="title_hint_airplane">Airplane mode is on</string>
     <string name="title_hint_vpn_active">VPN active</string>
+    <string name="title_hint_vpn_settings">VPN list</string>
     <string name="title_hint_notifications">No notification permissions</string>
     <string name="title_hint_notifications_remark">Notification permissions are required for (account) alerts too. Notifications for new messages can be turned off in the settings.</string>
     <string name="title_hint_battery_optimizations">Battery optimizations still enabled</string>

@@ -186,7 +186,7 @@
     <string name="title_setup_documentation">Bitte lesen Sie die Dokumentation Ihres E-Mail-Anbieters für die korrekte Konfiguration des E-Mail-Servers</string>
     <string name="title_setup_account_remark">E-Mail empfangen</string>
     <string name="title_setup_identity_remark">E-Mail senden</string>
-    <string name="title_setup_account_identity_hint">Sie können den Namen, die Farbe und Wischgesten in den Kontoeinstellungen und eine Signatur in den Identitätseinstellungen konfigurieren</string>
+    <string name="title_setup_account_identity_hint">In den Kontoeinstellungen können Sie einen Namen, eine Farbe und Wischgesten festlegen, und in den Identitäts-Einstellungen können Sie eine Signatur sowie Standardadressen für „CC“ oder „BCC“ festlegen.</string>
     <string name="title_setup_accounts">Konten</string>
     <string name="title_setup_identities">Identitäten</string>
     <string name="title_setup_google_sign_in">Mit Google anmelden</string>
@@ -201,6 +201,7 @@
     <string name="title_setup_gmail_login">Wenn Chrome bei einem Konto angemeldet ist, kann ein neues Konto nur über Android hinzugefügt werden. Dies kann vermieden werden, indem Sie sich über die Chrome-Synchronisationseinstellungen bei Chrome abmelden.</string>
     <string name="title_setup_gmail_max">Im Falle der Fehlermeldung »Sie sind bei der maximalen Anzahl an Konten angemeldet« müssen Sie den Browser von allen Google-Konten abmelden.</string>
     <string name="title_setup_outlook_hint">Bei einer Alias-Adresse sollten Sie möglicherweise den Assistenten für Office 365 verwenden.</string>
+    <string name="title_setup_outlook_passkey_hint">Microsoft fordert Sie möglicherweise auf, einen Passkey einzurichten. Auf einem Mobilgerät ist dies etwas umständlicher; Sie können diesen optionalen Schritt daher überspringen oder abbrechen.</string>
     <string name="title_setup_outlook_modern">Ab dem 16. September 2024 wird nur noch der Assistent für Outlook/Hotmail/Live funktionieren. Grund dafür sind Änderungen an den Sicherheitsrichtlinien von Microsoft.</string>
     <string name="title_setup_gmail_on_device">Warum muss ich ein Konto auf dem Gerät auswählen?</string>
     <string name="title_setup_gmail_password">Ich möchte ein Gmail-Konto mit einem eigenen App-Passwort anstatt über das geräteinterne Google-Konto autorisieren</string>
@@ -348,6 +349,7 @@
     <string name="title_check_gmail_password">Einige Ihrer Gmail-Konten funktionieren möglicherweise nicht mehr nach dem 30. Mai 2022</string>
     <string name="title_check_outlook_oauth">Ihre Outlook-Konten werden auch nach dem 16. September 2024 weiterhin funktionieren</string>
     <string name="title_check_outlook_password">Einige Ihrer Outlook-/Hotmail-/Live-Konten funktionieren nach dem 16. September 2024 möglicherweise nicht mehr</string>
+    <string name="title_check_gmx">Sie müssen Ihr GMX-Konto vor dem 24. September 2026 mit einem App-Passwort aktualisieren.</string>
     <string name="title_advanced_hint_title">Erweiterte Optionen</string>
     <string name="title_advanced_hint_message">
         Sie navigieren zu den erweiterten Optionen.
@@ -579,6 +581,7 @@
     <string name="title_advanced_distinguish_contacts">Den Sender unterstrichen darstellen, wenn er ein bekannter lokaler An-Kontakt ist</string>
     <string name="title_advanced_show_recipients">Empfänger im Nachrichtenkopf anzeigen</string>
     <string name="title_advanced_reverse_addresses">Empfänger für gesendete Nachrichten anzeigen</string>
+    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">In allen Ordnern</string>
     <string name="title_advanced_font_size_sender">Schriftgröße für den Absender</string>
     <string name="title_advanced_sender_ellipsize">Falls erforderlich, Absendernamen kürzen</string>
     <string name="title_advanced_subject_top">Betreff oberhalb des Absenders anzeigen</string>
@@ -755,7 +758,7 @@
     <string name="title_advanced_pin">PIN</string>
     <string name="title_advanced_biometrics_timeout">Gültigkeitsdauer der biometrischen Authentifizierung</string>
     <string name="title_advanced_autolock">Sperren bei ausgeschaltetem Bildschirm</string>
-    <string name="title_advanced_autolock_nav">Beim Verlassen der App sperren</string>
+    <string name="title_advanced_autolock_nav">Sperren beim Verlassen der App</string>
     <string name="title_advanced_generic_user_agent">Allgemeinen User Agent verwenden</string>
     <string name="title_advanced_load_emoji">Aktualisierte Emoji von Google-Play-Diensten laden</string>
     <string name="title_advanced_disconnect_auto_update">Listen wöchentlich automatisch aktualisieren</string>
@@ -829,6 +832,7 @@
     <string name="title_advanced_send">Send-Integration</string>
     <string name="title_advanced_openai">Integration von OpenAI (ChatGPT)</string>
     <string name="title_advanced_openai_model">Modell</string>
+    <string name="title_advanced_openai_max_tokens">Maximale Anzahl an Token (für unbegrenzte Anzahl leer lassen)</string>
     <string name="title_advanced_openai_temperature">Temperatur: %1$s</string>
     <string name="title_advanced_openai_moderation">Moderation von Inhalten</string>
     <string name="title_advanced_gemini">Gemini-Integration</string>
@@ -1051,7 +1055,7 @@
     <string name="title_notify_remark">Sie können das für kontenspezifische Benachrichtigungen aktivieren</string>
     <string name="title_port">Portnummer</string>
     <string name="title_user">Benutzername</string>
-    <string name="title_user_hint" comment="title_user_hint Hint text for account/identity username field. Please keep it short!">In der Regel die Haupt-E-Mail-Adresse</string>
+    <string name="title_user_hint">In der Regel die Haupt-E-Mail-Adresse</string>
     <string name="title_password">Passwort</string>
     <string name="title_password_storage">Wie werden Passwörter gespeichert?</string>
     <string name="title_case_sensitive">Bei Benutzernamen und Passwörtern wird normalerweise zwischen Groß- und Kleinschreibung unterschieden</string>
@@ -1102,6 +1106,7 @@
     <string name="title_no_inbox">Posteingang nicht gefunden</string>
     <string name="title_no_drafts">Kein Entwürfe-Ordner festgelegt</string>
     <string name="title_no_junk_folder">Es ist kein Spam-Ordner für dieses Konto ausgewählt</string>
+    <string name="title_no_message">Nachricht nicht gefunden</string>
     <string name="title_default_composable">Die Standard-E-Mail-Adresse wird durch die Hauptidentität des Hauptkontos bestimmt</string>
     <string name="title_no_composable">Das Versenden von E-Mails erfordert die Konfiguration einer Identität und in den Kontoeinstellungen die Auswahl eines Entwürfe-Ordners</string>
     <string name="title_no_standard">Dieser Anbieter verwendet ein proprietäres E-Mail-Protokoll, sodass es nicht möglich ist, E-Mail-Programme von Dritten zu verwenden</string>
@@ -1212,6 +1217,7 @@
     <string name="title_show_flagged">Anzahl markierter Nachrichten anzeigen</string>
     <string name="title_subscribed_only">Nur abonnierte</string>
     <string name="title_sort_unread_atop">Ungelesene oben einreihen</string>
+    <string name="title_sort_sync">Nach Synchronisation sortiert</string>
     <string name="title_search_folder">Nach Ordnern suchen</string>
     <string name="title_apply_to_all">Für alle übernehmen</string>
     <string name="title_edit_account_name">Kontonamen ändern</string>
@@ -1636,9 +1642,9 @@
     <string name="title_charset_auto">Automatisch</string>
     <string name="title_alternative_text">Einfachen Text laden</string>
     <string name="title_alternative_html">HTML laden</string>
-    <string name="title_no_openpgp">OpenKeychain wurde nicht gefunden</string>
+    <string name="title_no_openpgp">OpenPGP-Anbieter nicht gefunden</string>
     <string name="title_no_openpgp_remark">PGP-Ende-zu-Ende-Verschlüsselung muss zuerst konfiguriert werden</string>
-    <string name="title_user_interaction">Übertragung zu OpenKeychain</string>
+    <string name="title_user_interaction">Übertragung zu einem OpenPGP-Anbieter</string>
     <string name="title_padlock">Vorhängeschloss zum Entschlüsseln der Nachricht verwenden</string>
     <string name="title_signed_data">Überprüfen Sie die Signatur, um den Nachrichtentext anzuzeigen</string>
     <string name="title_not_encrypted">Nachricht ist nicht signiert oder verschlüsselt</string>
@@ -1797,6 +1803,7 @@
     <string name="title_rule_ignore">Benachrichtigungen unterdrücken</string>
     <string name="title_rule_snooze">Zurückstellen</string>
     <string name="title_rule_flag">Stern hinzufügen</string>
+    <string name="title_rule_unflag">Stern entfernen</string>
     <string name="title_rule_importance">Wichtigkeit festlegen</string>
     <string name="title_rule_keyword">Schlagwort</string>
     <string name="title_rule_keyword_add">Hinzufügen</string>
@@ -2022,6 +2029,7 @@
     <string name="title_hint_folder_sync">Um Akkuverbrauch und Datennutzung zu reduzieren, werden standardmäßig nicht alle Ordner und E-Mails synchronisiert</string>
     <string name="title_hint_airplane">Flugzeugmodus aktiviert</string>
     <string name="title_hint_vpn_active">VPN aktiv</string>
+    <string name="title_hint_vpn_settings">VPN-Liste</string>
     <string name="title_hint_notifications">Keine Benachrichtigungsberechtigungen</string>
     <string name="title_hint_notifications_remark">Benachrichtigungsberechtigungen sind auch für (Konto-)Benachrichtigungen erforderlich. Benachrichtigungen für neue Nachrichten können in den Einstellungen deaktiviert werden.</string>
     <string name="title_hint_battery_optimizations">Akkuoptimierung ist immer noch aktiv</string>

@@ -473,6 +473,16 @@ public class FragmentPop extends FragmentBase {
     }
 
     private void onSave(boolean should) {
+        if (EntityAccount.isTestUser(getContext(), etUser.getText().toString())) {
+            EntityAccount.createTestAccount(this, etUser.getText().toString(), new Runnable() {
+                @Override
+                public void run() {
+                    finish();
+                }
+            });
+            return;
+        }
+
         Bundle args = new Bundle();
         args.putLong("id", id);
 
@@ -1241,7 +1251,7 @@ public class FragmentPop extends FragmentBase {
             protected Boolean onExecute(Context context, Bundle args) throws Throwable {
                 String host = args.getString("host");
                 return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
-                        ConnectionHelper.isLocalAddress(host, false) &&
+                        ConnectionHelper.isLocalAddress(context, host, false) &&
                         !Helper.hasPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK));
             }
 

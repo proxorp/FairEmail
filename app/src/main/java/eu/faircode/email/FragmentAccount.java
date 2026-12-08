@@ -313,11 +313,15 @@ public class FragmentAccount extends FragmentBase {
         spProvider.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long itemid) {
+                Context context = adapterView.getContext();
                 EmailProvider provider = (EmailProvider) adapterView.getSelectedItem();
+                if (context == null || provider == null)
+                    return;
+
                 tvGmailHint.setVisibility(
                         auth == AUTH_TYPE_PASSWORD && "gmail".equals(provider.id)
                                 ? View.VISIBLE : View.GONE);
-                tvDocumentation.setText(provider.documentation == null ? null : HtmlHelper.fromHtml(provider.documentation.toString(), view.getContext()));
+                tvDocumentation.setText(provider.documentation == null ? null : HtmlHelper.fromHtml(provider.documentation.toString(), context));
                 tvDocumentation.setVisibility(provider.documentation == null ? View.GONE : View.VISIBLE);
                 grpServer.setVisibility(position > 0 ? View.VISIBLE : View.GONE);
                 grpCalendar.setVisibility(position > 0 && !BuildConfig.PLAY_STORE_RELEASE ? View.VISIBLE : View.GONE);
@@ -788,6 +792,16 @@ public class FragmentAccount extends FragmentBase {
     }
 
     private void onCheck() {
+        if (EntityAccount.isTestUser(getContext(), etUser.getText().toString())) {
+            EntityAccount.createTestAccount(this, etUser.getText().toString(), new Runnable() {
+                @Override
+                public void run() {
+                    finish();
+                }
+            });
+            return;
+        }
+
         int encryption;
         if (rgEncryption.getCheckedRadioButtonId() == R.id.radio_starttls)
             encryption = EmailService.ENCRYPTION_STARTTLS;
@@ -2177,7 +2191,7 @@ public class FragmentAccount extends FragmentBase {
             protected Boolean onExecute(Context context, Bundle args) throws Throwable {
                 String host = args.getString("host");
                 return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
-                        ConnectionHelper.isLocalAddress(host, false) &&
+                        ConnectionHelper.isLocalAddress(context, host, false) &&
                         !Helper.hasPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK));
             }
 

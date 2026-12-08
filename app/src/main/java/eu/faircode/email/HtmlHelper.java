@@ -660,11 +660,12 @@ public class HtmlHelper {
         }
 
         // Sanitize styles
+        Map<MediaList, Boolean> cache = new HashMap<>();
         for (Element element : document.select("*")) {
             // Class style
             String tag = element.tagName();
             String clazz = element.className();
-            String style = processStyles(context, tag, clazz, null, sheets);
+            String style = processStyles(context, tag, clazz, null, sheets, cache);
 
             // Element style
             style = mergeStyles(style, element.attr("style"));
@@ -1558,11 +1559,11 @@ public class HtmlHelper {
         }
     }
 
-    static void autoLink(Document document) {
-        autoLink(document, false);
+    static void autoLink(Document document, Context context) {
+        autoLink(document, false, context);
     }
 
-    static void autoLink(Document document, boolean outbound) {
+    static void autoLink(Document document, boolean outbound, Context context) {
         // https://en.wikipedia.org/wiki/List_of_URI_schemes
         // https://en.wikipedia.org/wiki/Geo_URI_scheme
         // https://developers.google.com/maps/documentation/urls/android-intents
@@ -1585,6 +1586,11 @@ public class HtmlHelper {
                         "|" +
                         "(?i:tel:" + Patterns.PHONE.pattern() + ")" +
                         (BuildConfig.DEBUG ? "|(" + GPA_PATTERN + ")" : ""));
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean autolink = prefs.getBoolean("auto_link_rx", true);
+        if (!outbound && !autolink)
+            return;
 
         NodeTraversor.traverse(new NodeVisitor() {
             private int links = 0;
@@ -1654,10 +1660,12 @@ public class HtmlHelper {
                                 }
 
                                 boolean email = group.contains("@") && !group.contains(":");
+                                boolean blacklist = group.toLowerCase().endsWith(".zip") &&
+                                        !(group.toLowerCase().startsWith("https://") || group.toLowerCase().startsWith("http://"));
                                 Log.i("Web url=" + group + " " + start + "..." + end + "/" + text.length() +
-                                        " linked=" + linked + " email=" + email + " count=" + links);
+                                        " linked=" + linked + " email=" + email + " blacklist=" + blacklist + " count=" + links);
 
-                                if (linked)
+                                if (linked || blacklist)
                                     span.appendText(text.substring(pos, end));
                                 else {
                                     span.appendText(text.substring(pos, start));
@@ -1855,17 +1863,17 @@ public class HtmlHelper {
         return sheets;
     }
 
-    static String processStyles(Context context, String tag, String clazz, String style, List<CSSStyleSheet> sheets) {
+    static String processStyles(Context context, String tag, String clazz, String style, List<CSSStyleSheet> sheets, Map<MediaList, Boolean> cache) {
         for (CSSStyleSheet sheet : sheets)
-            if (isScreenMedia(context, sheet.getMedia())) {
-                style = processStyles(context, null, clazz, style, sheet.getCssRules(), Selector.SAC_ELEMENT_NODE_SELECTOR);
-                style = processStyles(context, tag, clazz, style, sheet.getCssRules(), Selector.SAC_ELEMENT_NODE_SELECTOR);
-                style = processStyles(context, tag, clazz, style, sheet.getCssRules(), Selector.SAC_CONDITIONAL_SELECTOR);
+            if (isScreenMedia(context, sheet.getMedia(), cache)) {
+                style = processStyles(context, null, clazz, style, sheet.getCssRules(), Selector.SAC_ELEMENT_NODE_SELECTOR, cache);
+                style = processStyles(context, tag, clazz, style, sheet.getCssRules(), Selector.SAC_ELEMENT_NODE_SELECTOR, cache);
+                style = processStyles(context, tag, clazz, style, sheet.getCssRules(), Selector.SAC_CONDITIONAL_SELECTOR, cache);
             }
         return style;
     }
 
-    private static String processStyles(Context context, String tag, String clazz, String style, CSSRuleList rules, int stype) {
+    private static String processStyles(Context context, String tag, String clazz, String style, CSSRuleList rules, int stype, Map<MediaList, Boolean> cache) {
         for (int i = 0; rules != null && i < rules.getLength(); i++) {
             CSSRule rule = rules.item(i);
             switch (rule.getType()) {
@@ -1904,15 +1912,25 @@ public class HtmlHelper {
 
                 case CSSRule.MEDIA_RULE:
                     CSSMediaRuleImpl mrule = (CSSMediaRuleImpl) rule;
-                    if (isScreenMedia(context, mrule.getMedia()))
-                        style = processStyles(context, tag, clazz, style, mrule.getCssRules(), stype);
+                    if (isScreenMedia(context, mrule.getMedia(), cache))
+                        style = processStyles(context, tag, clazz, style, mrule.getCssRules(), stype, cache);
                     break;
             }
         }
         return style;
     }
 
-    private static boolean isScreenMedia(Context context, MediaList media) {
+    private static boolean isScreenMedia(Context context, MediaList media, Map<MediaList, Boolean> cache) {
+        if (cache != null && cache.containsKey(media))
+            return cache.get(media);
+
+        boolean is = _isScreenMedia(context, media);
+        if (cache != null)
+            cache.put(media, is);
+        return is;
+    }
+
+    private static boolean _isScreenMedia(Context context, MediaList media) {
         // https://developer.mozilla.org/en-US/docs/Web/CSS/Media_Queries/Using_media_queries
         // https://developers.google.com/gmail/design/reference/supported_css#supported_types
         if (media instanceof MediaListImpl) {
@@ -1935,6 +1953,9 @@ public class HtmlHelper {
                             hasMaxWidth = true;
                             break;
                         }
+                        // https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme
+                        if ("prefers-color-scheme".equals(prop.getName()))
+                            return false;
                     }
                 if (!hasMinWidth && !hasMaxWidth)
                     if ("all".equals(type) || "screen".equals(type) || _media.mediaQuery(i).isNot()) {
@@ -3003,11 +3024,16 @@ public class HtmlHelper {
         return preview + "…";
     }
 
-    @NonNull
     static String getText(Context context, String html) {
+        return getText(context, html, false);
+    }
+
+    @NonNull
+    static String getText(Context context, String html, boolean plain_only) {
         Document d = sanitizeCompose(context, html, false);
 
-        truncate(d, getMaxFormatTextSize(context));
+        if (!plain_only)
+            truncate(d, getMaxFormatTextSize(context));
 
         SpannableStringBuilder ssb = fromDocument(context, d, null, null);
 
@@ -3812,13 +3838,24 @@ public class HtmlHelper {
                                 if (ssb.length() == 0 || ssb.charAt(ssb.length() - 1) != '\n')
                                     ssb.append("\n");
 
+                                int quoteEnd = ssb.length();
+                                Element lastParagraph = element.children().last();
+                                if (element.nextElementSibling() != null &&
+                                        lastParagraph != null &&
+                                        "true".equals(lastParagraph.attr("x-paragraph")) &&
+                                        !TextUtils.isEmpty(lastParagraph.text().replace('\u00a0', ' ').trim()) &&
+                                        quoteEnd - start >= 2 &&
+                                        ssb.charAt(quoteEnd - 1) == '\n' &&
+                                        ssb.charAt(quoteEnd - 2) == '\n')
+                                    quoteEnd--;
+
                                 if (hasBorder(element)) {
                                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                     else
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 } else
-                                    setSpan(ssb, new IndentSpan(intentSize), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                    setSpan(ssb, new IndentSpan(intentSize), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 break;
                             case "br":
                                 ssb.append('\n');

@@ -452,9 +452,9 @@ public interface DaoMessage {
     List<EntityMessage> getMessagesByThread(long account, String thread, Long id, Long folder);
 
     @Query("SELECT * FROM message" +
-            " WHERE account = :account" +
+            " WHERE (:account IS NULL OR account = :account)" +
             " AND msgid = :msgid")
-    List<EntityMessage> getMessagesByMsgId(long account, String msgid);
+    List<EntityMessage> getMessagesByMsgId(Long account, String msgid);
 
     @Query("SELECT message.* FROM message" +
             " JOIN folder ON folder.id = message.folder" +
@@ -1087,7 +1087,7 @@ public interface DaoMessage {
             " AND (ui_seen OR received < :keep_unread_time)" +
             " AND NOT ui_flagged" +
             " AND stored < :sync_time" + // moved, browsed
-            " AND (ui_snoozed IS NULL OR ui_snoozed =" + Long.MAX_VALUE + ")")
+            " AND ui_snoozed IS NULL")
     List<Long> getMessagesBefore(long folder, long sync_time, long keep_time, long keep_unread_time);
 
     @Query("DELETE FROM message" +
@@ -1097,7 +1097,7 @@ public interface DaoMessage {
             " AND (ui_seen OR received < :keep_unread_time)" +
             " AND NOT ui_flagged" +
             " AND stored < :sync_time" + // moved, browsed
-            " AND (ui_snoozed IS NULL OR ui_snoozed = " + Long.MAX_VALUE + ")")
+            " AND ui_snoozed IS NULL")
     int deleteMessagesBefore(long folder, long sync_time, long keep_time, long keep_unread_time);
 
     @Transaction
